@@ -23,3 +23,6 @@ build/
 # IDE
 .vscode/
 .idea/
+
+# Keys
+*.pem
