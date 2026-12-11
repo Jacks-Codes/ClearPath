@@ -1,9 +1,6 @@
 import os
-import uuid
-from datetime import datetime, timezone, timedelta
-from pathlib import Path
+from datetime import datetime, timezone
 
-import jwt
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -25,29 +22,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-# Load RSA private key for JWT signing (Orchestrate chat auth)
-_KEY_PATH = Path(__file__).parent / "chat_jwt_private.pem"
-_JWT_PRIVATE_KEY = _KEY_PATH.read_text() if _KEY_PATH.exists() else None
-
-
-@app.get("/chat-token", tags=["chat"])
-def chat_token():
-    """Generate a signed JWT for chat authentication."""
-    if not _JWT_PRIVATE_KEY:
-        raise HTTPException(status_code=500, detail="Chat JWT private key not configured.")
-    payload = {
-        "sub": f"clearpath-user-{uuid.uuid4().hex[:8]}",
-        "iat": datetime.now(timezone.utc),
-        "exp": datetime.now(timezone.utc) + timedelta(hours=1),
-        "context": {
-            "app": "ClearPath",
-            "role": "nursing_director",
-        },
-    }
-    token = jwt.encode(payload, _JWT_PRIVATE_KEY, algorithm="RS256")
-    return {"token": token}
 
 
 @app.get("/", tags=["health"])
